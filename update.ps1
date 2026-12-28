@@ -350,7 +350,8 @@ try {
             if (-not($actionContext.DryRun -eq $true)) {
                 Write-Information "Updating GGZ-Ecademy account with accountReference: [$($actionContext.References.Account)]"
                 $ggzAccount = $actionContext.Data | ConvertTo-GGZAccountObject
-                $splatRestParams.Body = $ggzAccount | ConvertTo-Json -Depth 10
+                # Windows PowerShell 5.1 sends a string body as ISO-8859-1, the API expects UTF-8
+                $splatRestParams.Body = [System.Text.Encoding]::UTF8.GetBytes(($ggzAccount | ConvertTo-Json -Depth 10))
                 $null = Invoke-RestMethod @splatRestParams
 
             }

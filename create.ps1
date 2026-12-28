@@ -245,7 +245,8 @@ try {
             if (-not($actionContext.DryRun -eq $true)) {
                 Write-Information 'Creating and correlating GGZ-Ecademy account'
                 $ggzAccount = $actionContext.Data | ConvertTo-GGZAccountObject
-                $splatRestParams.Body = $ggzAccount | ConvertTo-Json -Depth 10
+                # Windows PowerShell 5.1 sends a string body as ISO-8859-1, the API expects UTF-8
+                $splatRestParams.Body = [System.Text.Encoding]::UTF8.GetBytes(($ggzAccount | ConvertTo-Json -Depth 10))
                 $createdAccount = Invoke-RestMethod @splatRestParams
                 $outputContext.Data = $createdAccount | ConvertTo-HelloIDAccountObject
                 $outputContext.AccountReference = $createdAccount.externalID
